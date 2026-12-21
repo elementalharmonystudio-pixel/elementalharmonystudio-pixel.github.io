@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>EHS Reels – TikTok</title>
+<style>body{font-family:system-ui,Tahoma,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;line-height:1.8}
+input,textarea{width:100%;font-family:monospace;padding:8px;box-sizing:border-box;direction:ltr}
+button{padding:8px 16px;margin:6px 0;cursor:pointer}.box{background:#f4f4f4;padding:12px;border-radius:8px;margin:12px 0}</style></head>
+<body>
+<h2>اتصال تیک‌تاک به EHS Reels</h2>
+<div id="nocode" hidden>کدی در آدرس نیست. اول از صفحه‌ی اجازه‌ی تیک‌تاک بیایید.</div>
+<div id="form" hidden>
+<p>۱. در TikTok for Developers، در Sandbox، کنار <b>Client secret</b> روی آیکون کپی بزنید و اینجا Paste کنید:</p>
+<input id="secret" type="password" autocomplete="off" placeholder="Client secret">
+<button id="go">گرفتن توکن</button>
+<p id="err" style="color:#c00"></p>
+</div>
+<div id="out" hidden>
+<p>✅ انجام شد. این سه مقدار را در GitHub ← Settings ← Secrets and variables ← Actions به‌عنوان secret اضافه کنید:</p>
+<div class="box"><b>TT_CLIENT_KEY</b><input id="k" readonly><button data-c="k">Copy</button></div>
+<div class="box"><b>TT_CLIENT_SECRET</b><input id="s" type="password" readonly><button data-c="s">Copy</button></div>
+<div class="box"><b>TT_REFRESH_TOKEN</b><input id="r" type="password" readonly><button data-c="r">Copy</button></div>
+<p>بعد از کپی کردن، این صفحه را ببندید.</p>
+</div>
+<script>
+const KEY="sbawji4pxpxyr3yd6z", REDIRECT="https://elementalharmonystudio-pixel.github.io/callback";
+const q=new URLSearchParams(location.search), code=q.get("code");
+history.replaceState(null,"",location.pathname);
+if(!code){document.getElementById("nocode").hidden=false}else{document.getElementById("form").hidden=false}
+document.getElementById("go").addEventListener("click",async()=>{
+  const secret=document.getElementById("secret").value.trim(), err=document.getElementById("err");
+  err.textContent="";
+  try{
+    const r=await fetch("https://open.tiktokapis.com/v2/oauth/token/",{method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:new URLSearchParams({client_key:KEY,client_secret:secret,code:code,grant_type:"authorization_code",redirect_uri:REDIRECT})});
+    const j=await r.json();
+    if(!j.refresh_token){err.textContent="خطا: "+(j.error_description||j.error||JSON.stringify(j));return}
+    document.getElementById("k").value=KEY;document.getElementById("s").value=secret;document.getElementById("r").value=j.refresh_token;
+    document.getElementById("form").hidden=true;document.getElementById("out").hidden=false;
+  }catch(e){err.textContent="خطا: "+e}
+});
+document.querySelectorAll("[data-c]").forEach(b=>b.addEventListener("click",()=>{
+  navigator.clipboard.writeText(document.getElementById(b.dataset.c).value);b.textContent="Copied ✓"}));
+</script>
+</body></html>
